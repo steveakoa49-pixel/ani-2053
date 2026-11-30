@@ -1,152 +1,96 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include <utility>
+
+struct Evt
+{
+    int s;
+    std::string type;
+};
 
 int main()
 {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
 
-    std::string cle, mode;
-    int intervalle;
-    std::string docDepart;
+    std::string tag, mode;
+    int I;
+    std::string doc0;
 
-    std::cin >> cle >> mode;
-    std::cin >> cle >> intervalle;
-    std::cin >> cle >> docDepart;
+    std::cin >> tag >> mode;
+    std::cin >> tag >> I;
+    std::cin >> tag >> doc0;
 
-    std::vector<std::pair<int, std::string>> evts;
-    std::string quoi;
+    std::vector<Evt> evts;
+    std::string type;
     int s;
-    while (std::cin >> s >> quoi)
+    while (std::cin >> s >> type)
     {
-        evts.push_back({s, quoi});
+        evts.push_back({s, type});
     }
 
-    std::string chemin = docDepart;
-    int totalChangements = 0;
-    int changementsDoc = 0;
-    int ecoule = 0;
+    std::string chemin = doc0;
+    int v = 0;
+    int a = 0;
+    int E = 0;
     bool modifie = false;
     bool etoile = false;
-    int instantCourant = 0;
+    std::size_t idx = 0;
+    int sMax = evts.back().s;
 
-    auto ecrireSecours = [&](int instant)
+    for (int t = 0; t <= sMax; ++t)
     {
-        std::string cible = chemin + ".auto";
-        std::cout << instant << " AUTO " << cible << ' ' << totalChangements << '\n';
-        if (mode == "NAIF")
+        // 1. Événements de la seconde t
+        while (idx < evts.size() && evts[idx].s == t)
         {
-            chemin = cible;
-            etoile = false;
-        }
-        modifie = false;
-        ecoule = 0;
-    };
+            const Evt& e = evts[idx];
 
-    auto ecrireManuel = [&](int instant)
-    {
-        std::cout << instant << " MANUEL " << chemin << ' ' << totalChangements << '\n';
-        if (chemin == docDepart)
-        {
-            changementsDoc = totalChangements;
-        }
-        etoile = false;
-        modifie = false;
-        ecoule = 0;
-    };
-
-    for (const auto& ev : evts)
-    {
-        int cible = ev.first;
-        const std::string& type = ev.second;
-
-        // Avancer le temps de instantCourant à cible
-        // en déclenchant les secours si nécessaire
-        while (instantCourant < cible)
-        {
-            if (modifie && ecoule >= intervalle)
+            if (e.type == "FIN")
             {
-                // Le secours aurait dû se déclencher à l'instant
-                // où ecoule a atteint intervalle
-                ecrireSecours(instantCourant);
+                std::cout << "FIN " << t << '\n';
+                std::cout << "CHEMIN_COURANT " << chemin << '\n';
+                std::cout << "ETOILE " << (etoile ? "OUI" : "NON") << '\n';
+                std::cout << "DOCUMENT " << a << " SUR " << v << '\n';
+                std::cout << "HORS_DOCUMENT " << (v - a) << '\n';
+                return 0;
             }
 
-            // Calculer combien de secondes on peut avancer avant
-            // soit la cible, soit le prochain déclenchement
-            int reste;
-            if (modifie)
+            if (e.type == "CHANGE")
             {
-                reste = intervalle - ecoule; // secondes avant secours
-                if (reste <= 0)
+                ++v;
+                modifie = true;
+                etoile = true;
+            }
+            else if (e.type == "CTRL_S")
+            {
+                std::cout << t << " MANUEL " << chemin << ' ' << v << '\n';
+                if (chemin == doc0)
                 {
-                    reste = 1;
+                    a = v;
                 }
-            }
-            else
-            {
-                reste = cible - instantCourant;
-            }
-
-            int avance = cible - instantCourant;
-            if (modifie && reste < avance)
-            {
-                avance = reste;
+                etoile = false;
+                modifie = false;
+                E = 0;
             }
 
-            if (instantCourant + avance < cible && modifie && ecoule + avance >= intervalle)
+            ++idx;
+        }
+
+        // 2. Tick de la seconde t (si t >= 1)
+        if (t >= 1)
+        {
+            ++E;
+            if (modifie && E >= I)
             {
-                // On atteint l'intervalle avant la cible
-                avance = intervalle - ecoule;
-                if (avance <= 0)
+                std::string cible = chemin + ".auto";
+                std::cout << t << " AUTO " << cible << ' ' << v << '\n';
+                if (mode == "NAIF")
                 {
-                    avance = 1;
+                    chemin = cible;
+                    etoile = false;
                 }
-            }
-
-            instantCourant += avance;
-            if (instantCourant >= 1)
-            {
-                ecoule += avance;
-            }
-
-            if (modifie && ecoule >= intervalle && instantCourant < cible)
-            {
-                ecrireSecours(instantCourant);
-            }
-        }
-
-        instantCourant = cible;
-
-        if (type == "FIN")
-        {
-            std::cout << "FIN " << cible << '\n';
-            std::cout << "CHEMIN_COURANT " << chemin << '\n';
-            std::cout << "ETOILE " << (etoile ? "OUI" : "NON") << '\n';
-            std::cout << "DOCUMENT " << changementsDoc << " SUR " << totalChangements << '\n';
-            std::cout << "HORS_DOCUMENT " << (totalChangements - changementsDoc) << '\n';
-            return 0;
-        }
-
-        if (type == "CHANGE")
-        {
-            ++totalChangements;
-            modifie = true;
-            etoile = true;
-        }
-        else if (type == "CTRL_S")
-        {
-            ecrireManuel(cible);
-        }
-
-        // Tick de la seconde de l'événement
-        if (cible >= 1)
-        {
-            ++ecoule;
-            if (modifie && ecoule >= intervalle)
-            {
-                ecrireSecours(cible);
+                modifie = false;
+                E = 0;
             }
         }
     }
