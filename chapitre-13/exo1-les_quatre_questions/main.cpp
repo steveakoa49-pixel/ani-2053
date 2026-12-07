@@ -1,113 +1,125 @@
-#inclure <iostream>
-#inclure <chaîne de caractères>
-#inclure <vecteur>
+#include <iostream>
+#include <string>
+#include <vector>
 
-utilisant espace de noms std;
-
-int principal()
+struct Defaut
 {
-    intc1, c2, c3, c4;
-    cin >> ws;
+    std::string nom;
+    std::string arrive;
+    std::string lu;
+    std::string ailleurs;
+    std::string temoin;
+};
 
-    étiquette de chaîne ;
-    cin >> étiquette >> c1 >> c2 >> c3 >> c4;
+int main()
+{
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
-    intn;
-    cin >> n;
+    int c1, c2, c3, c4;
+    std::string cle;
 
-    intchezVous =0;
-    intenDessous =0;
-    inttotalMinutes =0;
+    std::cin >> cle >> c1 >> c2 >> c3 >> c4;
 
-    vecteur<chaîne> plusUneHeure;
+    int n;
+    std::cin >> n;
 
-    pour(inti =0; i < n; i++)
+    std::vector<Defaut> defauts;
+    defauts.reserve(static_cast<std::size_t>(n));
+
+    for (int i = 0; i < n; ++i)
     {
-        chaîne nom;
-        chaîne arriver, lu, ailleurs, temoin;
+        Defaut d;
+        std::cin >> d.nom;
+        std::cin >> cle >> d.arrive;
+        std::cin >> cle >> d.lu;
+        std::cin >> cle >> d.ailleurs;
+        std::cin >> cle >> d.temoin;
+        defauts.push_back(d);
+    }
 
-        cin >> nom;
-        cin >> étiquette >> arriver;
-        cin >> étiquette >> lu;
-        cin >> étiquette >> ailleurs;
-        cin >> étiquette >> temoin;
+    int nbChezVous = 0;
+    int nbEnDessous = 0;
+    int totalMinutes = 0;
 
-        string etage;
-        intquestions;
-        intminutes;
+    std::vector<std::string> plusDuneHeure;
 
-        si(arriver =="NON")
+    for (const Defaut& d : defauts)
+    {
+        std::string etage;
+        int questions = 0;
+        int minutes = 0;
+
+        if (d.arrive == "NON")
         {
-            étage ="CHEZ_VOUS";
-            questions =1;
+            etage = "CHEZ_VOUS";
+            questions = 1;
             minutes = c1;
         }
-        sinon si(lu =="NON")
+        else if (d.lu == "NON")
         {
-            étage ="EN_DESSOUS";
-            questions =2;
+            etage = "EN_DESSOUS";
+            questions = 2;
             minutes = c1 + c2;
         }
-        sinon si(ailleurs =="ÉCHO")
+        else if (d.ailleurs == "ECHOUE")
         {
-            étage ="EN_DESSOUS";
-            questions =3;
+            etage = "EN_DESSOUS";
+            questions = 3;
             minutes = c1 + c2 + c3;
         }
-        sinon
+        else
         {
-            questions =4;
+            questions = 4;
             minutes = c1 + c2 + c3 + c4;
 
-            si(élément =="REPRODUCTION")
+            if (d.temoin == "REPRODUIT")
             {
-                étage ="EN_DESSOUS";
+                etage = "EN_DESSOUS";
             }
-            sinon
+            else
             {
-                étage ="CHEZ_VOUS";
+                etage = "CHEZ_VOUS";
             }
         }
 
-        cout << nom <<" "<< étage <<" "
-             << questions <<" "<< minutes <<"\n";
+        std::cout << d.nom << ' ' << etage << ' '
+                  << questions << ' ' << minutes << '\n';
 
-        si(etage =="CHEZ_VOUS")
+        if (etage == "CHEZ_VOUS")
         {
-            chezVous++;
+            ++nbChezVous;
         }
-        sinon
+        else
         {
-            enDessous++;
+            ++nbEnDessous;
         }
 
         totalMinutes += minutes;
 
-        si(minutes >60)
+        if (minutes > 60)
         {
-            plusUneHeurepush_back(nom);
+            plusDuneHeure.push_back(d.nom);
         }
     }
 
-    cout <<"CHEZ_VOUS"<< chezVous <<"\n";
-    cout <<"EN_DESSOUS"<< enDessous <<"\n";
-    cout <<"MINUTES"<< totalMinutes <<"\n";
+    std::cout << "CHEZ_VOUS " << nbChezVous << '\n';
+    std::cout << "EN_DESSOUS " << nbEnDessous << '\n';
+    std::cout << "MINUTES " << totalMinutes << '\n';
 
-    cout <<"PLUS_D_UNE_HEURE";
-
-    si(plusUneHeurevide())
+    std::cout << "PLUS_D_UNE_HEURE";
+    if (plusDuneHeure.empty())
     {
-        cout <<"AUCUN";
+        std::cout << " AUCUN";
     }
-    sinon
+    else
     {
-        pour(constchaîne& nom : plusUneHeure)
+        for (const std::string& nom : plusDuneHeure)
         {
-            cout <<" "<< nom;
+            std::cout << ' ' << nom;
         }
     }
+    std::cout << '\n';
 
-    cout <<"\n";
-
-    retour 0;
+    return 0;
 }
